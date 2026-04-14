@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retro Football 1986</title>
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <div id="app">
+    <h1>Retro Football 1986</h1>
+
+    <div class="panel">
+      <div id="dateDisplay"></div>
+
+      <div class="selector-row">
+        <label for="clubSelector">Select Club:</label>
+        <select id="clubSelector"></select>
+      </div>
+
+      <div id="selectedClubDisplay"></div>
+      <div id="nextMatchDisplay"></div>
+      <div id="lastResultDisplay"></div>
+
+      <div class="button-row">
+        <button id="advanceDayBtn">Advance Day</button>
+        <button id="advanceNextMatchBtn">Advance to Next Match</button>
+      </div>
+    </div>
+
+    <div class="grid-two">
+      <div class="panel">
+        <h2>Matchday Results</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Home</th>
+              <th>Score</th>
+              <th>Away</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>League Table</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Club</th>
+              <th>P</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GF</th>
+              <th>GA</th>
+              <th>GD</th>
+              <th>Pts</th>
+              <th>Form</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-two">
+      <div class="panel">
+        <h2>Selected Club Squad</h2>
+        <div id="lineupSummary"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Pos</th>
+              <th>Ovr</th>
+              <th>Cond</th>
+              <th>Form</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="squadBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Fixtures & Results</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Rnd</th>
+              <th>Date</th>
+              <th>Home</th>
+              <th>Away</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="fixturesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
