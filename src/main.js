@@ -83,6 +83,28 @@ function formatSignedNumber(value) {
   return `${value}`;
 }
 
+function formatScorersList(scorers) {
+  if (!scorers || !scorers.length) {
+    return "—";
+  }
+
+  return scorers
+    .map((scorer) => `${scorer.name} ${scorer.minute}'`)
+    .join(", ");
+}
+
+function getTopRatingsText(ratings) {
+  if (!ratings || !ratings.length) {
+    return "—";
+  }
+
+  return [...ratings]
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 3)
+    .map((item) => `${item.name} ${item.rating}`)
+    .join(", ");
+}
+
 function renderStandings() {
   const standingsBody = document.getElementById("standingsBody");
   standingsBody.innerHTML = "";
@@ -133,12 +155,34 @@ function renderMatchdayResults() {
       row.classList.add("highlight-row");
     }
 
-    row.innerHTML = `
-      <td>${result.date}</td>
-      <td>${homeClub.name}</td>
-      <td>${result.score.home} - ${result.score.away}</td>
-      <td>${awayClub.name}</td>
+    const homeCell = document.createElement("td");
+    homeCell.innerHTML = `
+      <div class="club-name">${homeClub.name}</div>
+      <div class="detail-line">Scorers: ${formatScorersList(result.scorers?.home)}</div>
+      <div class="detail-line">Top Ratings: ${getTopRatingsText(result.ratings?.home)}</div>
+      <div class="detail-line">XI: ${(result.lineups?.home || []).slice(0, 5).join(", ")}${(result.lineups?.home || []).length > 5 ? "..." : ""}</div>
     `;
+
+    const scoreCell = document.createElement("td");
+    scoreCell.innerHTML = `
+      <div class="score-line">${result.score.home} - ${result.score.away}</div>
+      <div class="detail-line">xG: ${result.meta?.homeXg ?? "-"} - ${result.meta?.awayXg ?? "-"}</div>
+      <div class="detail-line">STR: ${result.meta?.homeStrength ?? "-"} - ${result.meta?.awayStrength ?? "-"}</div>
+      <div class="detail-line">MOTM: ${result.manOfTheMatch ? `${result.manOfTheMatch.name} (${result.manOfTheMatch.rating})` : "—"}</div>
+    `;
+
+    const awayCell = document.createElement("td");
+    awayCell.innerHTML = `
+      <div class="club-name">${awayClub.name}</div>
+      <div class="detail-line">Scorers: ${formatScorersList(result.scorers?.away)}</div>
+      <div class="detail-line">Top Ratings: ${getTopRatingsText(result.ratings?.away)}</div>
+      <div class="detail-line">XI: ${(result.lineups?.away || []).slice(0, 5).join(", ")}${(result.lineups?.away || []).length > 5 ? "..." : ""}</div>
+    `;
+
+    row.appendChild(Object.assign(document.createElement("td"), { textContent: result.date }));
+    row.appendChild(homeCell);
+    row.appendChild(scoreCell);
+    row.appendChild(awayCell);
 
     resultsBody.appendChild(row);
   });

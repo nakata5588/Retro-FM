@@ -12,7 +12,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin-top: 0;
 }
 
@@ -75,6 +76,7 @@ td {
   border: 1px solid #00ff9c;
   padding: 8px;
   text-align: center;
+  vertical-align: top;
 }
 
 th:nth-child(1),
@@ -111,8 +113,75 @@ td:nth-child(3) {
   color: #cccccc;
 }
 
+.club-name {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.score-line {
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.detail-line {
+  font-size: 11px;
+  opacity: 0.85;
+  line-height: 1.35;
+  margin-bottom: 2px;
+}
+
+.diff-positive {
+  color: #7CFC8A;
+  font-weight: bold;
+}
+
+.diff-negative {
+  color: #ff7b7b;
+  font-weight: bold;
+}
+
+.diff-neutral {
+  color: #cccccc;
+}
+
+.match-report-empty {
+  opacity: 0.8;
+}
+
+.match-report-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.match-report-center {
+  border-left: 1px solid #00ff9c;
+  border-right: 1px solid #00ff9c;
+  padding: 0 12px;
+}
+
+.match-report-block {
+  margin-bottom: 12px;
+}
+
+.match-report-list {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 @media (max-width: 1000px) {
-  .grid-two {
+  .grid-two,
+  .match-report-grid {
     grid-template-columns: 1fr;
+  }
+
+  .match-report-center {
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid #00ff9c;
+    border-bottom: 1px solid #00ff9c;
+    padding: 12px 0;
   }
 }
