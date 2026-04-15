@@ -4,33 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Retro Football 1986</title>
-  <link rel="stylesheet" href="styles/style.css" />
+  <link rel="stylesheet" href="/styles/style.css" />
 </head>
 <body>
-  <div id="app">
-    <h1>Retro Football 1986</h1>
-
-    <div class="panel">
-      <div id="dateDisplay"></div>
-
-      <div class="selector-row">
-        <label for="clubSelector">Select Club:</label>
-        <select id="clubSelector"></select>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Football Multiverse</div>
+        <h1>Retro Football 1986</h1>
       </div>
 
-      <div id="selectedClubDisplay"></div>
-      <div id="nextMatchDisplay"></div>
-      <div id="lastResultDisplay"></div>
+      <div class="topbar-actions">
+        <div class="selector-row">
+          <label for="clubSelector">Club</label>
+          <select id="clubSelector"></select>
+        </div>
 
-      <div class="button-row">
-        <button id="advanceDayBtn">Advance Day</button>
-        <button id="advanceNextMatchBtn">Advance to Next Match</button>
+        <div class="button-row">
+          <button id="advanceDayBtn">Advance Day</button>
+          <button id="advanceNextMatchBtn">Advance to Next Match</button>
+        </div>
       </div>
-    </div>
+    </header>
+
+    <section class="hero-grid">
+      <div class="hero-card">
+        <div class="hero-label">Date</div>
+        <div id="dateDisplay" class="hero-value"></div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-label">Selected Club</div>
+        <div id="selectedClubDisplay" class="hero-value"></div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-label">Next Match</div>
+        <div id="nextMatchDisplay" class="hero-value"></div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-label">Last Result</div>
+        <div id="lastResultDisplay" class="hero-value"></div>
+      </div>
+    </section>
 
     <div class="grid-two">
-      <div class="panel">
-        <h2>Matchday Results</h2>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Matchday Results</h2>
+        </div>
         <table>
           <thead>
             <tr>
@@ -43,10 +66,12 @@
           </thead>
           <tbody id="resultsBody"></tbody>
         </table>
-      </div>
+      </section>
 
-      <div class="panel">
-        <h2>League Table</h2>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>League Table</h2>
+        </div>
         <table>
           <thead>
             <tr>
@@ -66,19 +91,23 @@
           </thead>
           <tbody id="standingsBody"></tbody>
         </table>
-      </div>
+      </section>
     </div>
 
-    <div class="panel">
-      <h2>Match Report</h2>
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Match Report</h2>
+      </div>
       <div id="matchReportContent" class="match-report-empty">
         No match report selected
       </div>
-    </div>
+    </section>
 
     <div class="grid-two">
-      <div class="panel">
-        <h2>Selected Club Squad</h2>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Selected Club Squad</h2>
+        </div>
         <div id="lineupSummary"></div>
 
         <table>
@@ -96,10 +125,12 @@
           </thead>
           <tbody id="squadBody"></tbody>
         </table>
-      </div>
+      </section>
 
-      <div class="panel">
-        <h2>Fixtures & Results</h2>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Fixtures & Results</h2>
+        </div>
         <table>
           <thead>
             <tr>
@@ -112,10 +143,24 @@
           </thead>
           <tbody id="fixturesBody"></tbody>
         </table>
-      </div>
+      </section>
     </div>
   </div>
 
-  <script type="module" src="src/main.js"></script>
+  <div id="playerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">Player Card</div>
+          <h3 id="playerModalTitle">Player</h3>
+        </div>
+        <button id="closePlayerModalBtn" class="ghost-button">Close</button>
+      </div>
+
+      <div id="playerModalContent" class="modal-content"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

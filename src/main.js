@@ -21,8 +21,28 @@ function getResultById(resultId) {
   return gameState.results.find((result) => result.id === resultId);
 }
 
+function getPlayerById(playerId) {
+  return gameState.players.find((player) => player.id === playerId);
+}
+
 function getPlayersForClub(clubId) {
   return gameState.players.filter((player) => player.clubId === clubId);
+}
+
+function getFormDiff(entity) {
+  const previous = entity.previousForm ?? entity.form;
+  return Math.round(entity.form - previous);
+}
+
+function getDiffClass(diff) {
+  if (diff > 0) return "diff-positive";
+  if (diff < 0) return "diff-negative";
+  return "diff-neutral";
+}
+
+function formatSignedNumber(value) {
+  if (value > 0) return `+${value}`;
+  return `${value}`;
 }
 
 function populateClubSelector() {
@@ -52,9 +72,7 @@ function setupClubSelector() {
 }
 
 function getFixtureLabel(fixture) {
-  if (!fixture) {
-    return "No upcoming match";
-  }
+  if (!fixture) return "No upcoming match";
 
   const homeClub = getClubById(fixture.homeClubId);
   const awayClub = getClubById(fixture.awayClubId);
@@ -63,14 +81,10 @@ function getFixtureLabel(fixture) {
 }
 
 function getLastResultLabel() {
-  if (!gameState.ui.lastResultId) {
-    return "No results yet";
-  }
+  if (!gameState.ui.lastResultId) return "No results yet";
 
   const result = getResultById(gameState.ui.lastResultId);
-  if (!result) {
-    return "No results yet";
-  }
+  if (!result) return "No results yet";
 
   const homeClub = getClubById(result.homeClubId);
   const awayClub = getClubById(result.awayClubId);
@@ -78,15 +92,8 @@ function getLastResultLabel() {
   return `${result.date} — ${homeClub.name} ${result.score.home}-${result.score.away} ${awayClub.name}`;
 }
 
-function formatSignedNumber(value) {
-  if (value > 0) return `+${value}`;
-  return `${value}`;
-}
-
 function formatScorersList(scorers) {
-  if (!scorers || !scorers.length) {
-    return "—";
-  }
+  if (!scorers || !scorers.length) return "—";
 
   return scorers
     .map((scorer) => `${scorer.name} ${scorer.minute}'`)
@@ -94,9 +101,7 @@ function formatScorersList(scorers) {
 }
 
 function getTopRatingsText(ratings) {
-  if (!ratings || !ratings.length) {
-    return "—";
-  }
+  if (!ratings || !ratings.length) return "—";
 
   return [...ratings]
     .sort((a, b) => b.rating - a.rating)
@@ -105,12 +110,74 @@ function getTopRatingsText(ratings) {
     .join(", ");
 }
 
+function openPlayerModal(playerId) {
+  const player = getPlayerById(playerId);
+  if (!player) return;
+
+  const club = getClubById(player.clubId);
+  const breakdown = getPlayerSelectionBreakdown(player);
+  const modal = document.getElementById("playerModal");
+  const title = document.getElementById("playerModalTitle");
+  const content = document.getElementById("playerModalContent");
+
+  title.textContent = player.name;
+
+  content.innerHTML = `
+    <div class="info-card">
+      <div class="eyebrow">Overview</div>
+      <div class="info-grid">
+        <div>
+          <div class="info-label">Club</div>
+          <div class="info-value">${club.name}</div>
+        </div>
+        <div>
+          <div class="info-label">Position</div>
+          <div class="info-value">${player.position}</div>
+        </div>
+        <div>
+          <div class="info-label">Overall</div>
+          <div class="info-value">${player.overall}</div>
+        </div>
+        <div>
+          <div class="info-label">Condition</div>
+          <div class="info-value">${Math.round(player.condition)}</div>
+        </div>
+        <div>
+          <div class="info-label">Form</div>
+          <div class="info-value">${Math.round(player.form)}</div>
+        </div>
+        <div>
+          <div class="info-label">Diff</div>
+          <div class="info-value ${getDiffClass(getFormDiff(player))}">${formatSignedNumber(getFormDiff(player))}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="eyebrow">Selection Score</div>
+      <div class="match-report-list">
+        <div><strong>Total:</strong> ${breakdown.total}</div>
+        <div><strong>OVR:</strong> ${breakdown.overallComponent}</div>
+        <div><strong>Condition Mod:</strong> ${formatSignedNumber(breakdown.conditionComponent)}</div>
+        <div><strong>Form Mod:</strong> ${formatSignedNumber(breakdown.formComponent)}</div>
+      </div>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+}
+
+function closePlayerModal() {
+  document.getElementById("playerModal").classList.add("hidden");
+}
+
 function renderStandings() {
   const standingsBody = document.getElementById("standingsBody");
   standingsBody.innerHTML = "";
 
   gameState.standings.forEach((entry, index) => {
     const club = getClubById(entry.clubId);
+    const diff = getFormDiff(club);
 
     const row = document.createElement("tr");
     row.innerHTML = `
@@ -125,10 +192,61 @@ function renderStandings() {
       <td>${entry.goalDifference}</td>
       <td>${entry.points}</td>
       <td>${Math.round(club.form)}</td>
+      <td class="${getDiffClass(diff)}">${formatSignedNumber(diff)}</td>
     `;
 
     standingsBody.appendChild(row);
   });
+}
+
+function renderMatchReport() {
+  const report = document.getElementById("matchReportContent");
+  const selectedReportId = gameState.ui.selectedReportId;
+  const result = selectedReportId ? getResultById(selectedReportId) : null;
+
+  if (!result) {
+    report.className = "match-report-empty";
+    report.textContent = "No match report selected";
+    return;
+  }
+
+  const homeClub = getClubById(result.homeClubId);
+  const awayClub = getClubById(result.awayClubId);
+
+  report.className = "";
+  report.innerHTML = `
+    <div class="match-report-grid">
+      <div>
+        <div class="match-report-block">
+          <div class="eyebrow">Home</div>
+          <h3>${homeClub.name}</h3>
+          <div class="match-report-list">Scorers: ${formatScorersList(result.scorers?.home)}</div>
+          <div class="match-report-list">Top Ratings: ${getTopRatingsText(result.ratings?.home)}</div>
+          <div class="match-report-list">XI: ${(result.lineups?.home || []).join(", ")}</div>
+        </div>
+      </div>
+
+      <div class="match-report-center">
+        <div class="match-report-block">
+          <div class="eyebrow">Result</div>
+          <div class="score-line">${result.score.home} - ${result.score.away}</div>
+          <div class="match-report-list">xG: ${result.meta?.homeXg ?? "-"} - ${result.meta?.awayXg ?? "-"}</div>
+          <div class="match-report-list">Strength: ${result.meta?.homeStrength ?? "-"} - ${result.meta?.awayStrength ?? "-"}</div>
+          <div class="match-report-list">MOTM: ${result.manOfTheMatch ? `${result.manOfTheMatch.name} (${result.manOfTheMatch.rating})` : "—"}</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="match-report-block">
+          <div class="eyebrow">Away</div>
+          <h3>${awayClub.name}</h3>
+          <div class="match-report-list">Scorers: ${formatScorersList(result.scorers?.away)}</div>
+          <div class="match-report-list">Top Ratings: ${getTopRatingsText(result.ratings?.away)}</div>
+          <div class="match-report-list">XI: ${(result.lineups?.away || []).join(", ")}</div>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 function renderMatchdayResults() {
@@ -137,7 +255,7 @@ function renderMatchdayResults() {
 
   if (!gameState.ui.latestMatchdayResults.length) {
     const row = document.createElement("tr");
-    row.innerHTML = `<td colspan="4">No matches played on this date</td>`;
+    row.innerHTML = `<td colspan="5">No matches played on this date</td>`;
     resultsBody.appendChild(row);
     return;
   }
@@ -151,39 +269,37 @@ function renderMatchdayResults() {
       result.awayClubId === gameState.user.selectedClubId;
 
     const row = document.createElement("tr");
-    if (isUserMatch) {
-      row.classList.add("highlight-row");
-    }
+    if (isUserMatch) row.classList.add("highlight-row");
 
-    const homeCell = document.createElement("td");
-    homeCell.innerHTML = `
-      <div class="club-name">${homeClub.name}</div>
-      <div class="detail-line">Scorers: ${formatScorersList(result.scorers?.home)}</div>
-      <div class="detail-line">Top Ratings: ${getTopRatingsText(result.ratings?.home)}</div>
-      <div class="detail-line">XI: ${(result.lineups?.home || []).slice(0, 5).join(", ")}${(result.lineups?.home || []).length > 5 ? "..." : ""}</div>
+    const reportCell = document.createElement("td");
+    const reportBtn = document.createElement("button");
+    reportBtn.textContent = "View";
+    reportBtn.addEventListener("click", () => {
+      gameState.ui.selectedReportId = result.id;
+      renderMatchReport();
+    });
+    reportCell.appendChild(reportBtn);
+
+    row.innerHTML = `
+      <td>${result.date}</td>
+      <td>
+        <div class="club-name">${homeClub.name}</div>
+        <div class="detail-line">Scorers: ${formatScorersList(result.scorers?.home)}</div>
+        <div class="detail-line">Top Ratings: ${getTopRatingsText(result.ratings?.home)}</div>
+      </td>
+      <td>
+        <div class="score-line">${result.score.home} - ${result.score.away}</div>
+        <div class="detail-line">xG: ${result.meta?.homeXg ?? "-"} - ${result.meta?.awayXg ?? "-"}</div>
+        <div class="detail-line">STR: ${result.meta?.homeStrength ?? "-"} - ${result.meta?.awayStrength ?? "-"}</div>
+      </td>
+      <td>
+        <div class="club-name">${awayClub.name}</div>
+        <div class="detail-line">Scorers: ${formatScorersList(result.scorers?.away)}</div>
+        <div class="detail-line">Top Ratings: ${getTopRatingsText(result.ratings?.away)}</div>
+      </td>
     `;
 
-    const scoreCell = document.createElement("td");
-    scoreCell.innerHTML = `
-      <div class="score-line">${result.score.home} - ${result.score.away}</div>
-      <div class="detail-line">xG: ${result.meta?.homeXg ?? "-"} - ${result.meta?.awayXg ?? "-"}</div>
-      <div class="detail-line">STR: ${result.meta?.homeStrength ?? "-"} - ${result.meta?.awayStrength ?? "-"}</div>
-      <div class="detail-line">MOTM: ${result.manOfTheMatch ? `${result.manOfTheMatch.name} (${result.manOfTheMatch.rating})` : "—"}</div>
-    `;
-
-    const awayCell = document.createElement("td");
-    awayCell.innerHTML = `
-      <div class="club-name">${awayClub.name}</div>
-      <div class="detail-line">Scorers: ${formatScorersList(result.scorers?.away)}</div>
-      <div class="detail-line">Top Ratings: ${getTopRatingsText(result.ratings?.away)}</div>
-      <div class="detail-line">XI: ${(result.lineups?.away || []).slice(0, 5).join(", ")}${(result.lineups?.away || []).length > 5 ? "..." : ""}</div>
-    `;
-
-    row.appendChild(Object.assign(document.createElement("td"), { textContent: result.date }));
-    row.appendChild(homeCell);
-    row.appendChild(scoreCell);
-    row.appendChild(awayCell);
-
+    row.appendChild(reportCell);
     resultsBody.appendChild(row);
   });
 }
@@ -207,9 +323,7 @@ function renderFixtures() {
     }
 
     const row = document.createElement("tr");
-    if (isUserMatch) {
-      row.classList.add("highlight-row");
-    }
+    if (isUserMatch) row.classList.add("highlight-row");
 
     row.innerHTML = `
       <td>${fixture.round}</td>
@@ -284,6 +398,7 @@ function renderSquad() {
     .forEach((player) => {
       const row = document.createElement("tr");
       const breakdown = getPlayerSelectionBreakdown(player);
+      const diff = getFormDiff(player);
 
       let statusClass = "status-reserve";
       let statusText = "Reserve";
@@ -297,15 +412,19 @@ function renderSquad() {
       }
 
       const nameCell = document.createElement("td");
-      nameCell.innerHTML = `
-        <div>${player.name}</div>
-        <div style="font-size: 11px; opacity: 0.8;">
-          Score: ${breakdown.total}
-          (OVR ${breakdown.overallComponent},
-          COND ${formatSignedNumber(breakdown.conditionComponent)},
-          FORM ${formatSignedNumber(breakdown.formComponent)})
-        </div>
-      `;
+      const nameBtn = document.createElement("button");
+      nameBtn.className = "player-name-button";
+      nameBtn.textContent = player.name;
+      nameBtn.addEventListener("click", () => openPlayerModal(player.id));
+
+      const detailDiv = document.createElement("div");
+      detailDiv.style.fontSize = "11px";
+      detailDiv.style.opacity = "0.8";
+      detailDiv.textContent =
+        `Score: ${breakdown.total} (OVR ${breakdown.overallComponent}, COND ${formatSignedNumber(breakdown.conditionComponent)}, FORM ${formatSignedNumber(breakdown.formComponent)})`;
+
+      nameCell.appendChild(nameBtn);
+      nameCell.appendChild(detailDiv);
 
       const posCell = document.createElement("td");
       posCell.textContent = player.position;
@@ -318,6 +437,10 @@ function renderSquad() {
 
       const formCell = document.createElement("td");
       formCell.textContent = Math.round(player.form);
+
+      const diffCell = document.createElement("td");
+      diffCell.className = getDiffClass(diff);
+      diffCell.textContent = formatSignedNumber(diff);
 
       const statusCell = document.createElement("td");
       statusCell.className = statusClass;
@@ -352,6 +475,7 @@ function renderSquad() {
       row.appendChild(ovrCell);
       row.appendChild(condCell);
       row.appendChild(formCell);
+      row.appendChild(diffCell);
       row.appendChild(statusCell);
       row.appendChild(actionsCell);
 
@@ -369,16 +493,17 @@ function render() {
   const nextFixture = getNextFixtureForClub(gameState, gameState.user.selectedClubId);
   const selectedClubStrength = getClubTeamStrength(gameState, gameState.user.selectedClubId);
 
-  dateDisplay.textContent = `Current Date: ${gameState.world.currentDate}`;
-  selectedClubDisplay.textContent = `Selected Club: ${selectedClub.name} (Club Form: ${Math.round(selectedClub.form)} | Team Strength: ${selectedClubStrength.toFixed(1)})`;
-  nextMatchDisplay.textContent = `Next Match: ${getFixtureLabel(nextFixture)}`;
-  lastResultDisplay.textContent = `Last Result: ${getLastResultLabel()}`;
+  dateDisplay.textContent = gameState.world.currentDate;
+  selectedClubDisplay.textContent = `${selectedClub.name} · Club Form ${Math.round(selectedClub.form)} · Team Strength ${selectedClubStrength.toFixed(1)}`;
+  nextMatchDisplay.textContent = getFixtureLabel(nextFixture);
+  lastResultDisplay.textContent = getLastResultLabel();
 
   populateClubSelector();
   renderStandings();
   renderMatchdayResults();
   renderFixtures();
   renderSquad();
+  renderMatchReport();
 }
 
 document.getElementById("advanceDayBtn").addEventListener("click", () => {
@@ -389,6 +514,13 @@ document.getElementById("advanceDayBtn").addEventListener("click", () => {
 document.getElementById("advanceNextMatchBtn").addEventListener("click", () => {
   advanceToNextMatch(gameState, gameState.user.selectedClubId);
   render();
+});
+
+document.getElementById("closePlayerModalBtn").addEventListener("click", closePlayerModal);
+document.getElementById("playerModal").addEventListener("click", (event) => {
+  if (event.target.id === "playerModal") {
+    closePlayerModal();
+  }
 });
 
 setupClubSelector();
